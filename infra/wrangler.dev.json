@@ -1,0 +1,11 @@
+{
+ "name":"ofitral-api-local",
+ "main":"worker.ts",
+ "compatibility_date":"2026-05-15",
+ "vars":{"APP_ORIGIN":"http://localhost:5173","PROXY_KEY":"local-development-only"},
+ "d1_databases":[
+  {"binding":"DB","database_name":"ofitral","database_id":"00000000-0000-4000-8000-000000000001"},
+  {"binding":"DB_DEMO","database_name":"ofitral-demo","database_id":"00000000-0000-4000-8000-000000000002"}
+ ],
+ "r2_buckets":[{"binding":"BUCKET","bucket_name":"ofitral-files"}]
+}

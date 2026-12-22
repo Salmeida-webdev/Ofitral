@@ -1,0 +1,16 @@
+{
+ "name":"ofitral","version":"1.0.0","private":true,"type":"module",
+ "engines":{"node":">=22.13.0"},
+ "scripts":{
+  "media":"node scripts/unpack-media.mjs",
+  "dev:web":"npm run media && vite --config vite.netlify.config.ts",
+  "dev:api":"wrangler dev --config infra/wrangler.dev.json --local --persist-to .wrangler/state --port 8787",
+  "build:web":"npm run media && vite build --config vite.netlify.config.ts && node scripts/secure-web.mjs",
+  "build":"npm run build:web","typecheck":"tsc --noEmit",
+  "db:local":"wrangler d1 execute DB --local --config infra/wrangler.dev.json --persist-to .wrangler/state --file drizzle/0000_chilly_zemo.sql && wrangler d1 execute DB_DEMO --local --config infra/wrangler.dev.json --persist-to .wrangler/state --file drizzle/0000_chilly_zemo.sql",
+  "test:isolation":"node scripts/test-isolation.mjs","test:flows":"node scripts/test-market-flows.mjs"
+ },
+ "dependencies":{"@fontsource-variable/atkinson-hyperlegible-next":"^5.3.1","@fontsource-variable/gabarito":"^5.3.1","lucide-react":"^1.31.0","react":"19.2.6","react-dom":"19.2.6"},
+ "devDependencies":{"@cloudflare/workers-types":"4.20260515.1","@types/node":"22.19.19","@types/react":"19.2.14","@types/react-dom":"19.2.3","@vitejs/plugin-react":"6.0.2","typescript":"5.9.3","vite":"8.0.13","wrangler":"4.92.0"},
+ "overrides":{"miniflare":{"sharp":"0.35.4"}}
+}

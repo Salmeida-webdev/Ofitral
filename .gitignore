@@ -1,0 +1,11 @@
+node_modules/
+web-dist/
+.wrangler/
+.netlify/
+.env*
+outputs/
+public/media/
+public/portraits/
+public/editorial/
+public/fonts/
+*.tsbuildinfo
