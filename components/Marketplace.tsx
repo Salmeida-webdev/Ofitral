@@ -68,6 +68,13 @@ export default function Marketplace(){
  useEffect(()=>{
   const sync=()=>{setRoute(location.hash.slice(1)||"/");setLimit(12);window.scrollTo(0,0)};
   sync();window.addEventListener("hashchange",sync);
+  const params=new URLSearchParams(location.search);
+  const requestedProfile=isDemo()?demo.find(([r])=>r===params.get("perfil")):undefined;
+  if(requestedProfile){
+   setRole(requestedProfile[0]);setEmail(requestedProfile[1]);setPassword("Ofitral@2026");setModal({type:"login"});
+   params.delete("perfil");
+   history.replaceState(history.state,"",location.pathname+"?"+params.toString()+location.hash);
+  }
   try{setCart(JSON.parse(localStorage.getItem("ofitral-cart")||"[]"))}catch{}
   refresh().catch(e=>setError(e.message)).finally(()=>setLoading(false));
   return()=>window.removeEventListener("hashchange",sync);
@@ -77,6 +84,16 @@ export default function Marketplace(){
   setBusy(true);try{const v=await request(body);await refresh();setModal(null);toast(success);return v}catch(e:any){toast(e.message);return null}finally{setBusy(false)}
  };
  const loginOpen=()=>{setRole("comprador");setEmail(isDemo()?demo[0][1]:"");setPassword(isDemo()?"Ofitral@2026":"");setModal({type:"login"})};
+ const selectDemoProfile=(profile:string)=>{
+  const account=demo.find(([r])=>r===profile);
+  if(!account)return;
+  if(!isDemo()){
+   const url=new URL("/",location.origin);
+   url.searchParams.set("ambiente","demo");url.searchParams.set("perfil",profile);
+   location.assign(url.toString());return;
+  }
+  setRole(account[0]);setEmail(account[1]);setPassword("Ofitral@2026");
+ };
  const requireRole=(wanted?:string)=>{if(!me){loginOpen();return false}if(wanted&&me.role!==wanted){toast("Entre com o perfil "+roleNames[wanted]+".");return false}return true};
  const fav=async(id:string)=>{if(!requireRole())return;await act({action:"create",kind:"favorite",parentId:id},"Favoritos atualizados.")};
  const addCart=(id:string)=>{const base=id.split("~")[0];setCart([...cart.filter(x=>x.split("~")[0]!==base),id]);toast("Adicionado ao carrinho.")};
@@ -462,8 +479,9 @@ export default function Marketplace(){
   {modal&&<div className="modal-overlay" onMouseDown={e=>{if(e.target===e.currentTarget&&!busy)setModal(null)}}><section className="modal" role="dialog" aria-modal="true" aria-label="Ofitral">
    <button className="modal-close icon-button" onClick={()=>setModal(null)} aria-label="Fechar"><X size={21}/></button>
    {modal.type==="login"?<><div className="modal-heading"><Brand/><h2>Entre na sua conta</h2><p>{isDemo()?"Selecione um perfil para preencher o acesso.":"Informe seu e-mail e sua senha."}</p></div>
-    {isDemo()&&<div className="demo-roles">{demo.map(([r,em])=><button key={r} className={role===r?"active":""} onClick={()=>{setRole(r);setEmail(em);setPassword("Ofitral@2026")}}>{roleNames[r]}</button>)}</div>}
-    <form className="form-stack" onSubmit={submitLogin}><label>E-mail<input type="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Senha<input type="password" required value={password} onChange={e=>setPassword(e.target.value)}/></label>
+    {!isDemo()&&<p className="demo-login-note">Para testar, selecione um perfil de demonstração.</p>}
+    <div className="demo-roles" aria-label="Perfis de demonstração">{demo.map(([r])=><button key={r} type="button" aria-pressed={isDemo()&&role===r} className={isDemo()&&role===r?"active":""} onClick={()=>selectDemoProfile(r)}>{roleNames[r]}</button>)}</div>
+    <form className="form-stack" onSubmit={submitLogin}><label>E-mail<input type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Senha<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)}/></label>
      <button className="primary full" disabled={busy}>{busy?"Entrando…":"Entrar no painel"} <ArrowRight size={17}/></button></form>
     <button className="text-button centered" onClick={()=>setModal({type:"register"})}>Criar uma conta</button></>:
     modal.type==="password"?<><div className="modal-heading"><h2>Alterar senha</h2></div>
